@@ -211,6 +211,11 @@ for (const file of files) {
   const buf = fs.readFileSync(srcPath)
   const img = sharp(buf)
   const md = await img.metadata()
+  // 生成物会按 EXIF 自动旋转；5–8 的方向标记会交换宽高。
+  // manifest 里的尺寸必须使用旋转后的方向，否则前端预留的比例是错的。
+  const dimensionsSwapped = [5, 6, 7, 8].includes(md.orientation)
+  const orientedWidth = dimensionsSwapped ? md.height : md.width
+  const orientedHeight = dimensionsSwapped ? md.width : md.height
 
   // EXIF
   let ex = {}
@@ -268,8 +273,8 @@ for (const file of files) {
     thumb: `photos/thumbs/${stem}.webp`,
     large: `photos/large/${stem}.webp`,
     lqip,
-    w: md.width,
-    h: md.height,
+    w: orientedWidth,
+    h: orientedHeight,
     dt,
     gps,
     place,

@@ -244,18 +244,29 @@ main {
   align-items: center;
   justify-content: center;
   flex-direction: column;
-  padding: 30px;
-  gap: 14px;
+  padding: clamp(14px, 3vw, 30px);
+  gap: 12px;
+  overflow: hidden;
   cursor: zoom-out;
 }
 #lightbox img {
-  max-width: 92vw;
-  max-height: 74vh;
+  /* 必须让宽高保持 auto：只限制 max-width / max-height 时，
+     HTML 的 width / height 属性会把图片拉成两个独立约束，导致变形。 */
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: min(74vh, calc(100vh - 220px));
+  max-height: min(74dvh, calc(100dvh - 220px));
+  object-fit: contain;
+  flex-shrink: 0;
   border-radius: 8px;
   box-shadow: 0 10px 60px #000;
 }
 #lightbox .cap {
-  max-width: 760px;
+  max-width: min(760px, 100%);
+  max-height: 28vh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   text-align: center;
   color: var(--text);
   font-size: 14px;
